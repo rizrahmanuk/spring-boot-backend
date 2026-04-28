@@ -18,7 +18,7 @@ import java.util.function.Function;
 public class JwtService {
 
     // Replace this with a secure key in a real application, ideally fetched from environment variables
-        public static final String SECRET = "97efac0421c5c34ca89697d5d1c2eb4f0dd09f7bd2f0c67fb7c44f5090b4d9f2";
+        public static final String SECRET = "WaYdksXuHiZac0jVhNRzTtGfdLwKVRpwOIR8puXaRLs";
 
     // Generate token with given user name
     public String generateToken(String userName) {

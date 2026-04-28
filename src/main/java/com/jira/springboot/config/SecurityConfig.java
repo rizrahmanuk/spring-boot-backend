@@ -3,6 +3,7 @@ package com.jira.springboot.config;
 import com.jira.springboot.filter.JwtAuthFilter;
 import com.jira.springboot.service.UserInfoService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -27,8 +28,14 @@ import static org.springframework.security.config.Customizer.withDefaults;
 @EnableMethodSecurity
 public class SecurityConfig {
 
-    @Autowired
-    private JwtAuthFilter authFilter;
+    @Value("${spring.datasource.url}") // Injects the datasource URL from application.properties
+    private String url;
+
+    private final JwtAuthFilter authFilter;
+
+    public SecurityConfig(JwtAuthFilter authFilter) {
+        this.authFilter = authFilter;
+    }
 
     @Bean
     public UserDetailsService userDetailsService() {
@@ -41,8 +48,9 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable()) // Disable CSRF for stateless APIs
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/auth/welcome", "/auth/addNewUser", "/auth/generateToken").permitAll()
-                        .requestMatchers("/case/get-officers/**", "/case/get-cases/**", "/case/get-case/**", "case/update-case/**").permitAll()
-                        .requestMatchers("/auth/user/**").hasAuthority("ROLE_USER")
+                        .requestMatchers("/case/get-officers/**", "/case/update-case/**").permitAll()
+                                .requestMatchers( "/case/get-cases/**", "/case/get-case/**").permitAll()
+                                .requestMatchers("/auth/user/**").hasAuthority("ROLE_USER")
                         .requestMatchers("/auth/admin/**").hasAuthority("ROLE_ADMIN")
                         .anyRequest().permitAll()
                         //.anyRequest().authenticated() // Protect all other endpoints
@@ -53,7 +61,7 @@ public class SecurityConfig {
                 )
                 .authenticationProvider(authenticationProvider()) // Custom authentication provider
                 .addFilterBefore(authFilter, UsernamePasswordAuthenticationFilter.class);
-                //.formLogin(withDefaults()); // <-- Use withDefaults() for form-based; // Add JWT filter
+   //     .formLogin(withDefaults()); // <-- Use withDefaults() for form-based; // Add JWT filter
 
         return http.build();
     }
