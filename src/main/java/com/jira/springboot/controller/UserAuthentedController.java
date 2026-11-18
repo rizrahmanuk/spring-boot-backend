@@ -1,9 +1,10 @@
 package com.jira.springboot.controller;
 
 import com.jira.springboot.entity.AuthRequest;
-import com.jira.springboot.entity.UserInfo;
+import com.jira.springboot.entity.User;
+import com.jira.springboot.entity.User;
 import com.jira.springboot.service.JwtService;
-import com.jira.springboot.service.UserInfoService;
+import com.jira.springboot.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -17,7 +18,7 @@ import org.springframework.web.bind.annotation.*;
 public class UserAuthentedController {
 
     @Autowired
-    private UserInfoService service;
+    private UserService service;
 
     @Autowired
     private JwtService jwtService;
@@ -31,13 +32,23 @@ public class UserAuthentedController {
     }
 
     @PostMapping("/addNewUser")
-    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
-    public String addNewUser(@RequestBody UserInfo userInfo) {
+    public String addNewUser(@RequestBody User userInfo) {
         return service.addUser(userInfo);
     }
 
-    @GetMapping("/user/userProfile")
-    @PreAuthorize("hasAuthority('ROLE_USER')")
+    @PutMapping("/updateUser")
+    public User updateUser(@RequestBody User userInfo) {
+        return service.updateUser(userInfo);
+    }
+
+    @DeleteMapping ("/deleteUser/{id}")
+    public boolean deleteUser(@PathVariable int id) {
+        return service.deleteUser(id);
+    }
+
+
+   @GetMapping("/user/userProfile")
+   @PreAuthorize("hasAuthority('ROLE_USER')")
     public String userProfile() {
         return "Welcome to User Profile";
     }
