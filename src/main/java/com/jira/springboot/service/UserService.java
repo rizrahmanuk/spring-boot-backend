@@ -36,6 +36,7 @@ public class UserService implements UserDetailsService {
     private PasswordEncoder encoder;
 
     @Override
+    @Transactional(readOnly = true)
     public User loadUserByUsername(String username) throws UsernameNotFoundException {
         Optional<User> userDetail = userRepository.findByUsername(username); // Assuming 'email' is used as username
 
@@ -49,6 +50,7 @@ public class UserService implements UserDetailsService {
         }
     }
 
+    @Transactional
     public String addUser(User newUser) {
         // Encode password before saving the user
 //        user.setPassword(encoder.encode(user.getPassword()));
@@ -113,11 +115,11 @@ public class UserService implements UserDetailsService {
 
     public boolean deleteUser(int id) {
         // Encode password before saving the user
-        Optional<User> userInfo = userRepository.findById(id);
+        Optional<User> user = userRepository.findById(id);
 
-       if(userInfo.isPresent()){
+       if(user.isPresent()){
 
-            userRepository.delete(userInfo.get());
+            userRepository.delete(user.get());
             return true;
 
         }else {

@@ -1,5 +1,6 @@
 package com.jira.springboot.filter;
 
+import com.jira.springboot.entity.Role;
 import com.jira.springboot.entity.User;
 import com.jira.springboot.service.JwtService;
 import com.jira.springboot.service.UserService;
@@ -9,6 +10,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
@@ -16,6 +18,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.util.Collection;
 
 @Component
 public class JwtAuthFilter extends OncePerRequestFilter {
@@ -42,7 +45,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         // If the token is valid and no authentication is set in the context
         if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
             User userDetails = userService.loadUserByUsername(username);
-
+            Collection<GrantedAuthority> roles = userDetails.getRoles();
             // Validate token and set authentication
             if (jwtService.validateToken(token, userDetails)) {
                 UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(

@@ -18,7 +18,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
-@Component
+//@Component  //enable to create default user on every startup
 public class SetupDataLoader implements
         ApplicationListener<ContextRefreshedEvent> {
 
@@ -54,10 +54,10 @@ public class SetupDataLoader implements
 
         Optional<Role> adminRole = roleRepository.findByName("ROLE_ADMIN");
         User user = new User();
-        user.setFirstname("Test");
-        user.setLastname("Test");
-        user.setPassword(passwordEncoder.encode("test"));
-        user.setUsername("test@test.com");
+        user.setFirstname("Admin-Firstname");
+        user.setLastname("Admin-Lastname");
+        user.setPassword(passwordEncoder.encode("Admin-1298"));
+        user.setUsername("admin@gmail.com");
         user.setRoles(Arrays.asList(adminRole.get()));
         user.setEnabled(true);
         userRepository.save(user);

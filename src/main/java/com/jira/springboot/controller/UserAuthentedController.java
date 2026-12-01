@@ -32,13 +32,14 @@ public class UserAuthentedController {
     }
 
     @PostMapping("/addNewUser")
-    public String addNewUser(@RequestBody User userInfo) {
-        return service.addUser(userInfo);
+    @PreAuthorize("hasRole('ROLE_USER')")
+    public String addNewUser(@RequestBody User user) {
+        return service.addUser(user);
     }
 
     @PutMapping("/updateUser")
-    public User updateUser(@RequestBody User userInfo) {
-        return service.updateUser(userInfo);
+    public User updateUser(@RequestBody User user) {
+        return service.updateUser(user);
     }
 
     @DeleteMapping ("/deleteUser/{id}")
@@ -48,12 +49,13 @@ public class UserAuthentedController {
 
 
    @GetMapping("/user/userProfile")
-   @PreAuthorize("hasAuthority('ROLE_USER')")
+   @PreAuthorize("hasRole('ROLE_USER')")
     public String userProfile() {
         return "Welcome to User Profile";
     }
 
     @PostMapping("/generateToken")
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
     public String authenticateAndGetToken(@RequestBody AuthRequest authRequest) {
         Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(authRequest.getUsername(), authRequest.getPassword())

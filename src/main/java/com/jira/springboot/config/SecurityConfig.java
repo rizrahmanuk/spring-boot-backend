@@ -1,29 +1,19 @@
 package com.jira.springboot.config;
 
 import com.jira.springboot.filter.JwtAuthFilter;
-import com.jira.springboot.service.UserService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.AuthenticationProvider;
-import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
-import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
-import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.access.expression.WebExpressionAuthorizationManager;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-
-import static org.springframework.security.config.Customizer.withDefaults;
 
 @Configuration
 @EnableWebSecurity
@@ -49,11 +39,11 @@ public class SecurityConfig {
         http
                 .csrf(AbstractHttpConfigurer::disable) // Disable CSRF for stateless APIs
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/auth/welcome", "/auth/addNewUser", "/auth/generateToken").permitAll()
+                        .requestMatchers("/auth/welcome", "/auth/addNewUser", "/auth/generateToken").hasRole("ADMIN")
                         .requestMatchers("/case/get-officers/**", "/case/update-case/**").permitAll()
                                 .requestMatchers( "/case/get-cases/**", "/case/get-case/**").permitAll()
                                 .requestMatchers("/auth/admin/**").hasRole("ADMIN")
-                                .requestMatchers("/auth/**").permitAll()
+                                .requestMatchers("/auth/**").hasRole("ADMIN")
                               //  .requestMatchers("/auth/user/**").access(new WebExpressionAuthorizationManager("hasRole('ADMIN') && hasRole('USER')"))
 //
                         //.anyRequest().permitAll()
@@ -94,9 +84,9 @@ public class SecurityConfig {
     public AuthenticationManager authManager(HttpSecurity http) throws Exception {
         AuthenticationManagerBuilder builder = http.getSharedObject(AuthenticationManagerBuilder.class);
         builder.inMemoryAuthentication()
-                .withUser("admin")
-                .password(passwordEncoder().encode("Admin1298"))
-                .roles("USER");
+                .withUser("admin@gmail.com")
+                .password(passwordEncoder().encode("Admin-1298"))
+                .roles("USER", "ADMIN");
         return builder.build();
     }
 }
