@@ -39,7 +39,8 @@ public class SecurityConfig {
         http
                 .csrf(AbstractHttpConfigurer::disable) // Disable CSRF for stateless APIs
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/auth/welcome", "/auth/addNewUser", "/auth/generateToken").hasRole("ADMIN")
+                        .requestMatchers("/auth/login","/auth/welcome").permitAll()
+                        .requestMatchers( "/auth/addNewUser", "/auth/generateToken", "/auth/updateUser").permitAll()
                         .requestMatchers("/case/get-officers/**", "/case/update-case/**").permitAll()
                                 .requestMatchers( "/case/get-cases/**", "/case/get-case/**").permitAll()
                                 .requestMatchers("/auth/admin/**").hasRole("ADMIN")

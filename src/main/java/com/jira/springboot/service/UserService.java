@@ -107,11 +107,32 @@ public class UserService implements UserDetailsService {
     }
 
     public User updateUser(User user) {
+        Privilege readPrivilege
+                = createPrivilegeIfNotFound("READ_PRIVILEGE");
+        Privilege writePrivilege
+                = createPrivilegeIfNotFound("WRITE_PRIVILEGE");
+
+        List<Privilege> adminPrivileges = Arrays.asList(
+                readPrivilege, writePrivilege);
         // Encode password before saving the user
         user.setPassword(encoder.encode(user.getPassword()));
+        Collection<Role> listRole= new ArrayList<>();
+        user.getRoles().forEach(grantedAuthority -> {
+
+            Role role = createRoleIfNotFound(grantedAuthority.getAuthority(), adminPrivileges);
+            listRole.add(roleRepository.save(role));
+        });
+        user.setRoles(listRole);
         return userRepository.save(user);
         //return "User Updated Successfully";
     }
+
+//    public User updateUser(User user) {
+//        // Encode password before saving the user
+//        user.setPassword(encoder.encode(user.getPassword()));
+//        return userRepository.save(user);
+//        //return "User Updated Successfully";
+//    }
 
     public boolean deleteUser(int id) {
         // Encode password before saving the user
