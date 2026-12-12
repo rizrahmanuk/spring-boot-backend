@@ -2,6 +2,7 @@ package com.jira.springboot.filter;
 
 import com.jira.springboot.entity.Role;
 import com.jira.springboot.entity.User;
+import com.jira.springboot.security.BasicAuthExtractor;
 import com.jira.springboot.service.JwtService;
 import com.jira.springboot.service.UserService;
 import jakarta.servlet.FilterChain;
@@ -18,7 +19,9 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.Collection;
+import java.util.List;
 
 @Component
 public class JwtAuthFilter extends OncePerRequestFilter {
@@ -35,6 +38,13 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         String authHeader = request.getHeader("Authorization");
         String token = null;
         String username = null;
+
+        String[] extractCredentials = BasicAuthExtractor.extractCredentials(authHeader);
+        if(extractCredentials!=null){
+            //This must be a result of an attempted Login
+            filterChain.doFilter(request, response);
+            return;
+        }
 
         // Check if the header starts with "Bearer "
         if (authHeader != null && authHeader.startsWith("Bearer ")) {
