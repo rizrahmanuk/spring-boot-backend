@@ -7,7 +7,6 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.Size;
 import org.hibernate.validator.constraints.Range;
 
-
 @Entity
 @Table(name = "person")
 public class Employee {

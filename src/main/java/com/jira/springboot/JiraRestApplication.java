@@ -14,15 +14,6 @@ import java.util.Arrays;
 @RestController
 public class JiraRestApplication {
 
-	@Bean
-	public WebMvcConfigurer corsConfigurer() {
-		return new WebMvcConfigurer() {
-			@Override
-			public void addCorsMappings(CorsRegistry registry) {
-				registry.addMapping("/**").allowedOrigins("*");
-			}
-		};
-	}
 
 	public static void main(String[] args) {
 
@@ -34,4 +25,17 @@ public class JiraRestApplication {
 
 		//Arrays.stream(beanNames).sorted().forEach(System.out::println);
 	}
+
+	@Bean
+	public WebMvcConfigurer corsConfigurer() {
+		return new WebMvcConfigurer() {
+			@Override
+			public void addCorsMappings(CorsRegistry registry) {
+				registry.addMapping("/auth/**");
+				registry.addMapping("/**").allowedOrigins("http://localhost:3000").allowedMethods("PUT", "DELETE",
+						"GET", "POST");
+			}
+		};
+	}
+
 }

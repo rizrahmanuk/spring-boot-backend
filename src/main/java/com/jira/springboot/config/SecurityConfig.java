@@ -14,11 +14,15 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.web.servlet.config.annotation.CorsRegistry;
+import org.springframework.web.servlet.config.annotation.EnableWebMvc;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 @Configuration
 @EnableWebSecurity
+@EnableWebMvc
 
-public class SecurityConfig {
+public class SecurityConfig implements WebMvcConfigurer {
 
     @Value("${spring.datasource.url}") // Injects the datasource URL from application.properties
     private String url;
@@ -34,29 +38,37 @@ public class SecurityConfig {
 //        return new UserService(); // Ensure UserService implements UserDetailsService
 //    }
 
+    @Override
+    public void addCorsMappings(CorsRegistry registry) {
+        registry.addMapping("/auth/**")
+                .allowedOrigins("http://localhost:3000")
+                .allowedMethods("GET", "PUT", "DELETE", "POST")
+                .allowedHeaders("Access-Control-Allow-Origin", "Authorization")
+                .allowCredentials(true).maxAge(3600);
+    }
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .csrf(AbstractHttpConfigurer::disable) // Disable CSRF for stateless APIs
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/auth/login","/auth/welcome").permitAll()
-                        .requestMatchers( "/auth/addNewUser", "/auth/generateToken", "/auth/updateUser").permitAll()
-                        .requestMatchers("/case/get-officers/**", "/case/update-case/**").permitAll()
-                                .requestMatchers( "/case/get-cases/**", "/case/get-case/**").permitAll()
-                                .requestMatchers("/auth/admin/**").hasRole("ADMIN")
-                                .requestMatchers("/auth/**").hasRole("ADMIN")
-                              //  .requestMatchers("/auth/user/**").access(new WebExpressionAuthorizationManager("hasRole('ADMIN') && hasRole('USER')"))
+                                .requestMatchers("/auth/login", "/auth/welcome").permitAll()
+                                .requestMatchers("/auth/user/userProfile").permitAll()
+                                .requestMatchers("/auth/addNewUser", "/auth/updateUser").hasRole("ADMIN")
+                                .requestMatchers("/auth/generateToken").hasAnyRole("USER","ADMIN")
+                                .requestMatchers("/case/get-officers/**", "/case/update-case/**").permitAll()
+                                .requestMatchers("/case/get-cases/**", "/case/get-case/**").permitAll()
+                                //  .requestMatchers("/auth/user/**").access(new WebExpressionAuthorizationManager("hasRole('ADMIN') && hasRole('USER')"))
 //
-                        //.anyRequest().permitAll()
-                       .anyRequest().authenticated() // Protect all other endpoints
+                                //.anyRequest().permitAll()
+                                .anyRequest().authenticated() // Protect all other endpoints
 
                 )
                 .sessionManagement(sess -> sess
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS) // No sessions
                 )
-               // .authenticationProvider(authenticationProvider()) // Custom authentication provider
+                // .authenticationProvider(authenticationProvider()) // Custom authentication provider
                 .addFilterBefore(authFilter, UsernamePasswordAuthenticationFilter.class);
-   //     .formLogin(withDefaults()); // <-- Use withDefaults() for form-based; // Add JWT filter
+        //     .formLogin(withDefaults()); // <-- Use withDefaults() for form-based; // Add JWT filter
 
         return http.build();
     }
@@ -73,7 +85,6 @@ public class SecurityConfig {
 //        authenticationProvider.setPasswordEncoder(passwordEncoder());
 //        return authenticationProvider;
 //    }
-
 
 
 //    @Bean

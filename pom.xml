@@ -13,6 +13,7 @@
 	<properties>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+		<spring-security.version>7.2.1</spring-security.version>
 		<java.version>17</java.version>
 		<jjwt.version>0.13.0</jjwt.version>
 	</properties>
@@ -62,6 +63,7 @@
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-security</artifactId>
+			<version>3.4.2</version>
 		</dependency>
 		<dependency>
 			<groupId>org.projectlombok</groupId>
@@ -71,7 +73,7 @@
 		<dependency>
 			<groupId>org.springframework.security</groupId>
 			<artifactId>spring-security-web</artifactId>
-			<version>6.4.2</version>
+			<version>7.0.0</version>
 		</dependency>
 <!--		<dependency>-->
 <!--			&lt;!&ndash;Spring boot’s actuator module allows us to monitor and manage application usages in the production environment, &ndash;&gt;-->
@@ -148,10 +150,11 @@
 		</plugins>
 	</build>
 	<repositories>
+		<!-- ... possibly other repository elements ... -->
 		<repository>
-			<id>maven_central</id>
-			<name>Maven Central</name>
-			<url>https://repo.maven.apache.org/maven2/</url>
+			<id>spring-milestone</id>
+			<name>Spring Milestone Repository</name>
+			<url>https://repo.spring.io/milestone</url>
 		</repository>
 	</repositories>
 

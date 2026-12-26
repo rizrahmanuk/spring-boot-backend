@@ -2,12 +2,12 @@ package com.jira.springboot.controller;
 
 import com.jira.springboot.entity.AuthRequest;
 import com.jira.springboot.entity.User;
-import com.jira.springboot.entity.User;
 import com.jira.springboot.security.BasicAuthExtractor;
 import com.jira.springboot.service.JwtService;
 import com.jira.springboot.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -16,12 +16,14 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.bind.annotation.*;
 
+@CrossOrigin(origins = "http://localhost:3000", maxAge = 3600)
 @RestController
 @RequestMapping("/auth")
+
 public class UserAuthentedController {
 
     @Autowired
-    private UserService service;
+    private UserService userService;
 
     @Autowired
     private JwtService jwtService;
@@ -34,7 +36,7 @@ public class UserAuthentedController {
         return "Welcome this endpoint is not secure";
     }
 
-    @PostMapping("/login")
+    @GetMapping("/login")
     public ResponseEntity<String> extract(@RequestHeader("Authorization") String authHeader) {
         String[] credentials = BasicAuthExtractor.extractCredentials(authHeader);
 
@@ -57,31 +59,32 @@ public class UserAuthentedController {
     }
 
     @PostMapping("/addNewUser")
-    @PreAuthorize("hasRole('ROLE_USER')")
+    @PreAuthorize("hasRole('ROLE_ADMIN)")
     public String addNewUser(@RequestBody User user) {
-        return service.addUser(user);
+        return userService.addUser(user);
     }
 
     @PutMapping("/updateUser")
     @PreAuthorize("hasRole('ROLE_ADMIN')")
     public User updateUser(@RequestBody User user) {
-        return service.updateUser(user);
+        return userService.updateUser(user);
     }
 
     @DeleteMapping ("/deleteUser/{id}")
+    @PreAuthorize("hasRole('ROLE_ADMIN)")
     public boolean deleteUser(@PathVariable int id) {
-        return service.deleteUser(id);
+        return userService.deleteUser(id);
     }
 
 
    @GetMapping("/user/userProfile")
-   @PreAuthorize("hasRole('ROLE_USER')")
-    public String userProfile() {
-        return "Welcome to User Profile";
+    public ResponseEntity<User> userProfile(@RequestHeader("Authorization") String authHeader, @RequestParam( "username") String username) {
+        User jiraUser = userService.loadUserByUsername(username);
+        return ResponseEntity.ok().contentType(MediaType.APPLICATION_JSON).body(jiraUser);
     }
 
     @PostMapping("/generateToken")
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasRole('ROLE_ADMIN)")
     public String authenticateAndGetToken(@RequestBody AuthRequest authRequest) {
         Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(authRequest.getUsername(), authRequest.getPassword())

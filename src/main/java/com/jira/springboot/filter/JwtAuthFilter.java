@@ -53,7 +53,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         }
 
         // If the token is valid and no authentication is set in the context
-        if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+            if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
             User userDetails = userService.loadUserByUsername(username);
             Collection<GrantedAuthority> roles = userDetails.getRoles();
             // Validate token and set authentication

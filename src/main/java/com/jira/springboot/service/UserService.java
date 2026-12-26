@@ -7,6 +7,7 @@ import com.jira.springboot.repository.PrivilegeRepository;
 import com.jira.springboot.repository.RoleRepository;
 import com.jira.springboot.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.lang.NonNull;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -37,7 +38,7 @@ public class UserService implements UserDetailsService {
 
     @Override
     @Transactional(readOnly = true)
-    public User loadUserByUsername(String username) throws UsernameNotFoundException {
+    public User loadUserByUsername(@NonNull String username) throws UsernameNotFoundException {
         Optional<User> userDetail = userRepository.findByUsername(username); // Assuming 'email' is used as username
 
         // Converting User to UserDetails
